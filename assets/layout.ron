@@ -55,6 +55,7 @@ container(
                             children: [
                                 panel(
                                     title: "Hierarchy",
+                                    panel_type: Some("hierarchy"),
                                     size: (
                                         width: percent(30.0),
                                         height: percent(100.0),
@@ -68,6 +69,7 @@ container(
                                 ),
                                 panel(
                                     title: "Scene Viewport",
+                                    panel_type: Some("scene_viewport"),
                                     size: (
                                         width: flex(1.0),
                                         height: percent(100.0),
@@ -79,6 +81,7 @@ container(
                         ),
                         panel(
                             title: "Assets",
+                            panel_type: Some("assets"),
                             size: (
                                 width: percent(100.0),
                                 height: percent(35.0),
@@ -94,6 +97,7 @@ container(
                 ),
                 panel(
                     title: "Inspector",
+                    panel_type: Some("inspector"),
                     size: (
                         width: percent(25.0),
                         height: percent(100.0),

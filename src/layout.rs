@@ -5,9 +5,10 @@ use bevy_creator_widgets::{
 };
 
 use crate::layout_data::{
-    parse_layout_ron, LayoutDirectionSpec, LayoutNodeSpec, LayoutSizeSpec, LayoutValueSpec,
-    PanelContentSpec,
+    LayoutDirectionSpec, LayoutNodeSpec, LayoutSizeSpec, LayoutValueSpec, PanelContentSpec,
+    parse_layout_ron,
 };
+use crate::panels::PanelTypeKey;
 
 pub struct LayoutPlugin;
 
@@ -31,9 +32,7 @@ fn on_add_layout(
     let panel_gap_color: Color = GRAY_900.into();
 
     let layout_spec = load_layout_spec().unwrap_or_else(|load_err| {
-        warn!(
-            "failed to load {LAYOUT_RON_PATH}, fallback to embedded default: {load_err}"
-        );
+        warn!("failed to load {LAYOUT_RON_PATH}, fallback to embedded default: {load_err}");
         parse_layout_ron(DEFAULT_LAYOUT_RON).unwrap_or_else(|parse_err| {
             error!("failed to parse embedded default layout: {parse_err}");
             fallback_layout_spec()
@@ -108,6 +107,7 @@ fn spawn_layout_from_spec(
         }
         LayoutNodeSpec::Panel {
             title,
+            panel_type,
             size,
             content,
         } => {
@@ -115,13 +115,14 @@ fn spawn_layout_from_spec(
             apply_layout_size(&mut node, size);
 
             let mut entity_cmd = commands.entity(entity);
-            entity_cmd.insert((
-                CreatorInternal,
-                CreatorPanel {
-                    title: title.clone(),
-                },
-                node,
-            ));
+            entity_cmd.insert((CreatorInternal, node));
+            if let Some(panel_type_key) = panel_type {
+                entity_cmd.insert(PanelTypeKey(panel_type_key.clone()));
+            }
+            // 保证 PanelTypeKey 先于 CreatorPanel 生效, 避免 Panel observer 提前触发时拿不到 panel_type.
+            entity_cmd.insert(CreatorPanel {
+                title: title.clone(),
+            });
 
             match content {
                 PanelContentSpec::None => {}
@@ -264,6 +265,7 @@ fn fallback_layout_spec() -> LayoutNodeSpec {
                                 children: vec![
                                     LayoutNodeSpec::Panel {
                                         title: "Hierarchy".to_string(),
+                                        panel_type: Some("hierarchy".to_string()),
                                         size: LayoutSizeSpec {
                                             width: LayoutValueSpec::Percent(30.0),
                                             height: LayoutValueSpec::Percent(100.0),
@@ -277,6 +279,7 @@ fn fallback_layout_spec() -> LayoutNodeSpec {
                                     },
                                     LayoutNodeSpec::Panel {
                                         title: "Scene Viewport".to_string(),
+                                        panel_type: Some("scene_viewport".to_string()),
                                         size: LayoutSizeSpec {
                                             width: LayoutValueSpec::Flex(1.0),
                                             height: LayoutValueSpec::Percent(100.0),
@@ -288,6 +291,7 @@ fn fallback_layout_spec() -> LayoutNodeSpec {
                             },
                             LayoutNodeSpec::Panel {
                                 title: "Assets".to_string(),
+                                panel_type: Some("assets".to_string()),
                                 size: LayoutSizeSpec {
                                     width: LayoutValueSpec::Percent(100.0),
                                     height: LayoutValueSpec::Percent(35.0),
@@ -303,6 +307,7 @@ fn fallback_layout_spec() -> LayoutNodeSpec {
                     },
                     LayoutNodeSpec::Panel {
                         title: "Inspector".to_string(),
+                        panel_type: Some("inspector".to_string()),
                         size: LayoutSizeSpec {
                             width: LayoutValueSpec::Percent(25.0),
                             height: LayoutValueSpec::Percent(100.0),

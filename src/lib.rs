@@ -2,6 +2,7 @@ use bevy::prelude::*;
 
 pub mod layout;
 pub mod layout_data;
+pub mod panels;
 
 pub mod prelude {
     pub use super::CreatorPlugin;
@@ -14,5 +15,6 @@ impl Plugin for CreatorPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(bevy_creator_widgets::CreatorWidgetsPlugin);
         app.add_plugins(layout::LayoutPlugin);
+        app.add_plugins(panels::PanelTypePlugin);
     }
 }

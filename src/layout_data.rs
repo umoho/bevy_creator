@@ -79,6 +79,8 @@ pub enum LayoutNodeSpec {
     Panel {
         title: String,
         #[serde(default)]
+        panel_type: Option<String>,
+        #[serde(default)]
         size: LayoutSizeSpec,
         #[serde(default)]
         content: PanelContentSpec,
