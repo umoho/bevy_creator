@@ -1,0 +1,10 @@
+[package]
+name = "bevy_creator"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = { version = "0.18.0", features = ["debug"] }
+bevy_creator_widgets = { path = "../bevy_creator_widgets" }
+serde = { version = "1.0.228", features = ["derive"] }
+ron = "0.10"

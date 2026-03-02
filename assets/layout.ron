@@ -1,0 +1,122 @@
+container(
+    direction: column,
+    size: (
+        width: percent(100.0),
+        height: percent(100.0),
+        flex_shrink: 0.0,
+    ),
+    gap_px: 0.0,
+    padding_px: 0.0,
+    fill_gap_bg: true,
+    children: [
+        bar(
+            text: "File  Edit  View  Tools  Help",
+            size: (
+                width: percent(100.0),
+                height: px(30.0),
+                flex_shrink: 0.0,
+            ),
+            padding_x_px: 10.0,
+            margin_bottom_px: 4.0,
+            font_size_offset: 0.0,
+        ),
+        container(
+            direction: row,
+            size: (
+                width: percent(100.0),
+                height: flex(1.0),
+                flex_shrink: 1.0,
+            ),
+            gap_px: 4.0,
+            padding_px: 0.0,
+            fill_gap_bg: false,
+            children: [
+                container(
+                    direction: column,
+                    size: (
+                        width: flex(1.0),
+                        height: percent(100.0),
+                        flex_shrink: 1.0,
+                    ),
+                    gap_px: 4.0,
+                    padding_px: 0.0,
+                    fill_gap_bg: false,
+                    children: [
+                        container(
+                            direction: row,
+                            size: (
+                                width: percent(100.0),
+                                height: flex(1.0),
+                                flex_shrink: 1.0,
+                            ),
+                            gap_px: 4.0,
+                            padding_px: 0.0,
+                            fill_gap_bg: false,
+                            children: [
+                                panel(
+                                    title: "Hierarchy",
+                                    size: (
+                                        width: percent(30.0),
+                                        height: percent(100.0),
+                                        flex_shrink: 0.0,
+                                    ),
+                                    content: scrollable(
+                                        show_scrollbar: true,
+                                        infinite_x: false,
+                                        infinite_y: false,
+                                    ),
+                                ),
+                                panel(
+                                    title: "Scene Viewport",
+                                    size: (
+                                        width: flex(1.0),
+                                        height: percent(100.0),
+                                        flex_shrink: 1.0,
+                                    ),
+                                    content: viewport,
+                                ),
+                            ],
+                        ),
+                        panel(
+                            title: "Assets",
+                            size: (
+                                width: percent(100.0),
+                                height: percent(35.0),
+                                flex_shrink: 0.0,
+                            ),
+                            content: scrollable(
+                                show_scrollbar: true,
+                                infinite_x: false,
+                                infinite_y: false,
+                            ),
+                        ),
+                    ],
+                ),
+                panel(
+                    title: "Inspector",
+                    size: (
+                        width: percent(25.0),
+                        height: percent(100.0),
+                        flex_shrink: 0.0,
+                    ),
+                    content: scrollable(
+                        show_scrollbar: true,
+                        infinite_x: false,
+                        infinite_y: false,
+                    ),
+                ),
+            ],
+        ),
+        bar(
+            text: "Ready",
+            size: (
+                width: percent(100.0),
+                height: px(22.0),
+                flex_shrink: 0.0,
+            ),
+            padding_x_px: 8.0,
+            margin_bottom_px: 0.0,
+            font_size_offset: -2.0,
+        ),
+    ],
+)
