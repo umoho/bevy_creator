@@ -78,6 +78,11 @@ fn spawn_scene_viewport_panel(
     }
 
     let image_handle = images.add(create_viewport_render_target());
+    let initial_translation = Vec3::new(5.5, 4.0, 5.5);
+    let initial_focus = Vec3::ZERO;
+    let (initial_yaw, initial_pitch, initial_distance) =
+        derive_orbit_from_camera(initial_translation, initial_focus);
+
     let camera = commands
         .spawn((
             CreatorInternal,
@@ -87,7 +92,7 @@ fn spawn_scene_viewport_panel(
                 ..default()
             },
             RenderTarget::Image(image_handle.into()),
-            Transform::from_xyz(5.5, 4.0, 5.5).looking_at(Vec3::ZERO, Vec3::Y),
+            Transform::from_translation(initial_translation).looking_at(initial_focus, Vec3::Y),
         ))
         .id();
 
@@ -103,10 +108,10 @@ fn spawn_scene_viewport_panel(
                 ViewportNode::new(camera),
                 ViewportSurface {
                     camera,
-                    focus: Vec3::ZERO,
-                    yaw: -45.0_f32.to_radians(),
-                    pitch: -25.0_f32.to_radians(),
-                    distance: 9.0,
+                    focus: initial_focus,
+                    yaw: initial_yaw,
+                    pitch: initial_pitch,
+                    distance: initial_distance,
                     orbit_velocity: Vec2::ZERO,
                     zoom_velocity: 0.0,
                 },
@@ -202,7 +207,6 @@ fn orbit_active_viewport(
 
     surface.yaw += orbit_delta.x;
     surface.pitch += orbit_delta.y;
-    surface.pitch = surface.pitch.clamp(-1.45, 1.45);
     surface.orbit_velocity = orbit_delta * 60.0;
 
     let Ok(mut transform) = transforms.get_mut(surface.camera) else {
@@ -301,7 +305,6 @@ fn handle_viewport_camera_input(
     // 旋转惯性与缩放惯性.
     surface.yaw += surface.orbit_velocity.x * dt;
     surface.pitch += surface.orbit_velocity.y * dt;
-    surface.pitch = surface.pitch.clamp(-1.45, 1.45);
 
     surface.distance = (surface.distance + surface.zoom_velocity * dt).clamp(1.5, 40.0);
 
@@ -331,5 +334,18 @@ fn update_viewport_camera_transform(surface: &ViewportSurface, transform: &mut T
     );
 
     transform.translation = surface.focus + offset;
-    transform.look_at(surface.focus, Vec3::Y);
+    let up = if surface.pitch.cos() >= 0.0 {
+        Vec3::Y
+    } else {
+        -Vec3::Y
+    };
+    transform.look_at(surface.focus, up);
+}
+
+fn derive_orbit_from_camera(translation: Vec3, focus: Vec3) -> (f32, f32, f32) {
+    let offset = translation - focus;
+    let distance = offset.length().max(0.0001);
+    let yaw = offset.z.atan2(offset.x);
+    let pitch = (offset.y / distance).asin();
+    (yaw, pitch, distance)
 }
