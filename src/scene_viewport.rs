@@ -32,6 +32,7 @@ struct ViewportSurface {
     pitch: f32,
     distance: f32,
     orbit_velocity: Vec2,
+    pan_velocity: Vec3,
     zoom_velocity: f32,
 }
 
@@ -47,6 +48,9 @@ struct SceneViewportBootstrapped(bool);
 struct ViewportInputSettings {
     orbit_sensitivity: f32,
     zoom_sensitivity: f32,
+    pan_sensitivity: f32,
+    pan_velocity_gain: f32,
+    min_pan_speed: f32,
     damping: f32,
     invert_orbit_x: bool,
     invert_orbit_y: bool,
@@ -57,7 +61,10 @@ impl Default for ViewportInputSettings {
         Self {
             orbit_sensitivity: 0.016,
             zoom_sensitivity: 0.45,
-            damping: 9.0,
+            pan_sensitivity: 0.014,
+            pan_velocity_gain: 11.0,
+            min_pan_speed: 0.8,
+            damping: 14.5,
             invert_orbit_x: true,
             invert_orbit_y: true,
         }
@@ -113,6 +120,7 @@ fn spawn_scene_viewport_panel(
                     pitch: initial_pitch,
                     distance: initial_distance,
                     orbit_velocity: Vec2::ZERO,
+                    pan_velocity: Vec3::ZERO,
                     zoom_velocity: 0.0,
                 },
             ))
@@ -236,10 +244,22 @@ fn handle_trackpad_scroll(
         KeyCode::SuperLeft,
         KeyCode::SuperRight,
     ]);
+    let is_pan = keyboard.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
 
     if is_zoom {
         let zoom_delta = trigger.event().y * settings.zoom_sensitivity * scroll_scale;
         surface.zoom_velocity += -zoom_delta * 30.0;
+        return;
+    }
+
+    if is_pan {
+        let pan_speed = settings.pan_sensitivity * surface.distance.max(settings.min_pan_speed);
+        let view_forward = Vec3::new(-surface.yaw.cos(), 0.0, -surface.yaw.sin()).normalize_or_zero();
+        let view_right = Vec3::new(-view_forward.z, 0.0, view_forward.x);
+        let pan_delta = (-view_right * trigger.event().x + Vec3::Y * trigger.event().y)
+            * pan_speed
+            * scroll_scale;
+        surface.pan_velocity += pan_delta * settings.pan_velocity_gain;
         return;
     }
 
@@ -274,10 +294,10 @@ fn handle_viewport_camera_input(
     // 键盘平移 focus.
     let mut local_axis = Vec3::ZERO;
     if keyboard.pressed(KeyCode::KeyW) {
-        local_axis.z -= 1.0;
+        local_axis.z += 1.0;
     }
     if keyboard.pressed(KeyCode::KeyS) {
-        local_axis.z += 1.0;
+        local_axis.z -= 1.0;
     }
     if keyboard.pressed(KeyCode::KeyA) {
         local_axis.x -= 1.0;
@@ -294,26 +314,32 @@ fn handle_viewport_camera_input(
 
     if local_axis != Vec3::ZERO {
         let speed = 4.0;
-        let flat_forward = Vec3::new(surface.yaw.cos(), 0.0, surface.yaw.sin()).normalize_or_zero();
-        let flat_right = Vec3::new(-flat_forward.z, 0.0, flat_forward.x);
+        let flat_view = Vec3::new(-surface.yaw.cos(), 0.0, -surface.yaw.sin()).normalize_or_zero();
+        let flat_right = Vec3::new(-flat_view.z, 0.0, flat_view.x);
 
-        surface.focus += (flat_right * local_axis.x + Vec3::Y * local_axis.y + flat_forward * local_axis.z)
+        surface.focus += (flat_right * local_axis.x + Vec3::Y * local_axis.y + flat_view * local_axis.z)
             * speed
             * dt;
     }
 
-    // 旋转惯性与缩放惯性.
+    // 旋转惯性与平移惯性, 以及缩放惯性.
     surface.yaw += surface.orbit_velocity.x * dt;
     surface.pitch += surface.orbit_velocity.y * dt;
+    let pan_velocity = surface.pan_velocity;
+    surface.focus += pan_velocity * dt;
 
     surface.distance = (surface.distance + surface.zoom_velocity * dt).clamp(1.5, 40.0);
 
     let drag = (-settings.damping * dt).exp();
     surface.orbit_velocity *= drag;
+    surface.pan_velocity *= drag;
     surface.zoom_velocity *= drag;
 
     if surface.orbit_velocity.length_squared() < 1e-5 {
         surface.orbit_velocity = Vec2::ZERO;
+    }
+    if surface.pan_velocity.length_squared() < 1e-5 {
+        surface.pan_velocity = Vec3::ZERO;
     }
     if surface.zoom_velocity.abs() < 1e-4 {
         surface.zoom_velocity = 0.0;
