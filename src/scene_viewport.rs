@@ -45,14 +45,25 @@ struct ActiveViewport {
 struct SceneViewportBootstrapped(bool);
 
 #[derive(Resource)]
+/// 场景视口输入参数
+///
+/// 统一控制旋转, 平移, 缩放与惯性手感.
 struct ViewportInputSettings {
+    /// 旋转灵敏度
     orbit_sensitivity: f32,
+    /// 缩放灵敏度
     zoom_sensitivity: f32,
+    /// 平移灵敏度
     pan_sensitivity: f32,
+    /// 平移速度注入倍率
     pan_velocity_gain: f32,
+    /// 最小平移速度基准
     min_pan_speed: f32,
+    /// 惯性阻尼
     damping: f32,
+    /// 是否反转水平旋转方向
     invert_orbit_x: bool,
+    /// 是否反转垂直旋转方向
     invert_orbit_y: bool,
 }
 
@@ -210,8 +221,10 @@ fn orbit_active_viewport(
     let sign_x = if settings.invert_orbit_x { 1.0 } else { -1.0 };
     let sign_y = if settings.invert_orbit_y { 1.0 } else { -1.0 };
 
-    let orbit_delta = Vec2::new(trigger.event().delta.x * sign_x, trigger.event().delta.y * sign_y)
-        * settings.orbit_sensitivity;
+    let orbit_delta = Vec2::new(
+        trigger.event().delta.x * sign_x,
+        trigger.event().delta.y * sign_y,
+    ) * settings.orbit_sensitivity;
 
     surface.yaw += orbit_delta.x;
     surface.pitch += orbit_delta.y;
@@ -254,7 +267,8 @@ fn handle_trackpad_scroll(
 
     if is_pan {
         let pan_speed = settings.pan_sensitivity * surface.distance.max(settings.min_pan_speed);
-        let view_forward = Vec3::new(-surface.yaw.cos(), 0.0, -surface.yaw.sin()).normalize_or_zero();
+        let view_forward =
+            Vec3::new(-surface.yaw.cos(), 0.0, -surface.yaw.sin()).normalize_or_zero();
         let view_right = Vec3::new(-view_forward.z, 0.0, view_forward.x);
         let pan_delta = (-view_right * trigger.event().x + Vec3::Y * trigger.event().y)
             * pan_speed
@@ -317,9 +331,10 @@ fn handle_viewport_camera_input(
         let flat_view = Vec3::new(-surface.yaw.cos(), 0.0, -surface.yaw.sin()).normalize_or_zero();
         let flat_right = Vec3::new(-flat_view.z, 0.0, flat_view.x);
 
-        surface.focus += (flat_right * local_axis.x + Vec3::Y * local_axis.y + flat_view * local_axis.z)
-            * speed
-            * dt;
+        surface.focus +=
+            (flat_right * local_axis.x + Vec3::Y * local_axis.y + flat_view * local_axis.z)
+                * speed
+                * dt;
     }
 
     // 旋转惯性与平移惯性, 以及缩放惯性.

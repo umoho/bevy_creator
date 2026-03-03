@@ -36,12 +36,7 @@ fn on_add_panel_content_area(
     child_ofs: Query<&ChildOf, Allow<CreatorInternal>>,
     panel_type_keys: Query<&PanelTypeKey, Allow<CreatorInternal>>,
 ) {
-    try_route_panel_content(
-        trigger.entity,
-        &mut commands,
-        &child_ofs,
-        &panel_type_keys,
-    );
+    try_route_panel_content(trigger.entity, &mut commands, &child_ofs, &panel_type_keys);
 }
 
 fn on_add_panel_content_child_of(
@@ -55,12 +50,7 @@ fn on_add_panel_content_child_of(
     if panel_content_areas.get(trigger.entity).is_err() {
         return;
     }
-    try_route_panel_content(
-        trigger.entity,
-        &mut commands,
-        &child_ofs,
-        &panel_type_keys,
-    );
+    try_route_panel_content(trigger.entity, &mut commands, &child_ofs, &panel_type_keys);
 }
 
 fn try_route_panel_content(
@@ -89,7 +79,9 @@ fn try_route_panel_content(
             commands.entity(content_entity).insert(AssetsPanelMarker);
         }
         "scene_viewport" => {
-            commands.entity(content_entity).insert(SceneViewportPanelMarker);
+            commands
+                .entity(content_entity)
+                .insert(SceneViewportPanelMarker);
         }
         _ => {}
     }
@@ -170,7 +162,12 @@ fn on_add_inspector_panel(
     mut commands: Commands,
     theme: Res<CreatorTheme>,
 ) {
-    spawn_label_placeholder(&mut commands, trigger.entity, &theme, "Inspector Placeholder");
+    spawn_label_placeholder(
+        &mut commands,
+        trigger.entity,
+        &theme,
+        "Inspector Placeholder",
+    );
 }
 
 fn on_add_assets_panel(
