@@ -4,6 +4,8 @@ use bevy_creator_widgets::{
     panel::PanelContentArea,
 };
 
+use crate::scene_viewport::SceneViewportPanelMarker;
+
 pub struct PanelTypePlugin;
 
 impl Plugin for PanelTypePlugin {
@@ -13,7 +15,6 @@ impl Plugin for PanelTypePlugin {
         app.add_observer(on_add_hierarchy_panel);
         app.add_observer(on_add_inspector_panel);
         app.add_observer(on_add_assets_panel);
-        app.add_observer(on_add_scene_viewport_panel);
     }
 }
 
@@ -28,9 +29,6 @@ pub struct InspectorPanelMarker;
 
 #[derive(Component)]
 pub struct AssetsPanelMarker;
-
-#[derive(Component)]
-pub struct SceneViewportPanelMarker;
 
 fn on_add_panel_content_area(
     trigger: On<Add, PanelContentArea>,
@@ -181,19 +179,6 @@ fn on_add_assets_panel(
     theme: Res<CreatorTheme>,
 ) {
     spawn_label_placeholder(&mut commands, trigger.entity, &theme, "Assets Placeholder");
-}
-
-fn on_add_scene_viewport_panel(
-    trigger: On<Add, SceneViewportPanelMarker>,
-    mut commands: Commands,
-    theme: Res<CreatorTheme>,
-) {
-    spawn_label_placeholder(
-        &mut commands,
-        trigger.entity,
-        &theme,
-        "Scene Viewport Placeholder",
-    );
 }
 
 fn spawn_label_placeholder(
