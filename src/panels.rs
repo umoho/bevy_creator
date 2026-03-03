@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 use bevy_creator_widgets::{
     core::{CreatorInternal, CreatorTheme},
+    hierarchy::{HierarchyItem, HierarchyTree},
     panel::PanelContentArea,
 };
 
@@ -90,67 +91,66 @@ fn try_route_panel_content(
 fn on_add_hierarchy_panel(
     trigger: On<Add, HierarchyPanelMarker>,
     mut commands: Commands,
-    theme: Res<CreatorTheme>,
 ) {
     commands.entity(trigger.entity).with_children(|parent| {
         parent.spawn((
             CreatorInternal,
             Node {
                 width: percent(100),
-                height: px(24),
-                padding: UiRect::horizontal(px(8)),
-                align_items: AlignItems::Center,
+                height: Val::Auto,
                 ..default()
             },
-            BackgroundColor(theme.bg_base),
-            children![(
-                CreatorInternal,
-                Text::new("Scene"),
-                TextFont {
-                    font_size: theme.font_size - 1.0,
-                    ..default()
-                },
-                TextColor(theme.text_normal),
-            )],
-        )); // 层级树工具条
-
-        parent.spawn((
-            CreatorInternal,
-            Node {
-                width: percent(100),
-                flex_grow: 1.0,
-                flex_direction: FlexDirection::Column,
-                padding: UiRect::axes(px(8), px(6)),
-                row_gap: px(4),
-                ..default()
-            },
+            HierarchyTree,
             children![
                 (
                     CreatorInternal,
-                    Text::new("▾ Root"),
-                    TextFont {
-                        font_size: theme.font_size,
-                        ..default()
+                    HierarchyItem {
+                        label: "Root".to_string(),
+                        depth: 0,
+                        expandable: true,
+                        expanded: true,
+                        selected: true,
                     },
-                    TextColor(theme.text_normal),
                 ),
                 (
                     CreatorInternal,
-                    Text::new("  ▸ Camera"),
-                    TextFont {
-                        font_size: theme.font_size,
-                        ..default()
+                    HierarchyItem {
+                        label: "Camera".to_string(),
+                        depth: 1,
+                        expandable: false,
+                        expanded: false,
+                        selected: false,
                     },
-                    TextColor(theme.text_normal),
                 ),
                 (
                     CreatorInternal,
-                    Text::new("  ▸ Light"),
-                    TextFont {
-                        font_size: theme.font_size,
-                        ..default()
+                    HierarchyItem {
+                        label: "Light".to_string(),
+                        depth: 1,
+                        expandable: false,
+                        expanded: false,
+                        selected: false,
                     },
-                    TextColor(theme.text_normal),
+                ),
+                (
+                    CreatorInternal,
+                    HierarchyItem {
+                        label: "Environment".to_string(),
+                        depth: 1,
+                        expandable: true,
+                        expanded: false,
+                        selected: false,
+                    },
+                ),
+                (
+                    CreatorInternal,
+                    HierarchyItem {
+                        label: "Sky Dome".to_string(),
+                        depth: 2,
+                        expandable: false,
+                        expanded: false,
+                        selected: false,
+                    },
                 ),
             ],
         )); // 层级树内容
